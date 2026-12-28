@@ -11,8 +11,8 @@ jobs:
           SRCDEST: /tmp
         with:
           asset_dir: ${{ matrix.pkgname }}
-          commit_email: 6502571+kanya-approve@users.noreply.github.com
-          commit_username: kanya-approve
+          commit_email: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+          commit_username: ${{ github.repository_owner }}
           pkgname: ${{ matrix.pkgname }}
           post_process: diff "$asset_dir/.SRCINFO" .SRCINFO
           ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
