@@ -39,7 +39,7 @@ source=('99-waydroid-hires.conf'
         "core-${_core}.tar.gz::https://github.com/LineageOS/android_system_core/archive/${_core}.tar.gz"
         "logging-${_logging}.tar.gz::https://github.com/LineageOS/android_system_logging/archive/${_logging}.tar.gz"
         "alsa-${_alsa}.tar.gz::https://github.com/WayDroid/android_external_alsa-lib/archive/${_alsa}.tar.gz")
-sha256sums=('e6b328ed8ccc92fbfdea7e1121fb72748c985facc121c776ef90ab858cf1b20c'
+sha256sums=('f2af175c64d869454e5a72afc7705a235a576787607a2074f824a26c499c8951'
             '6d12880211002a2346ca4f2481900f673a9ab6e7983f86c4057d0ce11ac559fc'
             '4b2b04cd024f830e3dc319babb046d579e7bb86869dd47bda522513bb4ec41e2'
             '4b4e7db22251b57c0504eb06810ea130d56c349aeaed868d6cfd8ec51c69fa99'
