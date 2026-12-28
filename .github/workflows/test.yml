@@ -1,30 +1,59 @@
 jobs:
+  changes:
+    outputs:
+      packages: ${{ steps.changes.outputs.packages }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        id: changes
+        run: |
+          if git cat-file -e "$BASE^{commit}"; then git diff --name-only "$BASE" HEAD; else git ls-files; fi > /tmp/files
+          packages=$(cut -d/ -f1 /tmp/files | sort -u | while read -r dir; do
+            if [ -f "$dir/PKGBUILD" ]; then echo "$dir"; fi
+          done | jq -Rnc '[inputs]')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
   test:
     container: archlinux:base-devel
+    if: needs.changes.outputs.packages != '[]'
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
-      - run: |
+          ref: ${{ github.head_ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      - env:
+          PKGNAME: ${{ matrix.pkgname }}
+        run: |
           useradd -m builder
           echo 'builder ALL=(root) NOPASSWD:ALL' > /etc/sudoers.d/builder
-          git config --global --add safe.directory "$PWD"
-          changed=$(git diff --name-only HEAD^1 | cut -d/ -f1 | sort -u)
-          chown -R builder .
-          for pkg in $changed; do
-            [ -f "$pkg/PKGBUILD" ] || continue
-            cd "$pkg"
-            runuser -u builder -- env HOME=/home/builder makepkg --printsrcinfo | diff .SRCINFO -
-            runuser -u builder -- env HOME=/home/builder makepkg --install --noconfirm --syncdeps
-            cd ..
-          done
+          chown -R builder ..
+          as_builder() { runuser -u builder -- env HOME=/home/builder "$@"; }
+          as_builder makepkg --printsrcinfo | diff .SRCINFO -
+          as_builder git clone https://aur.archlinux.org/yay-bin.git /tmp/yay
+          (cd /tmp/yay && as_builder makepkg --install --noconfirm --syncdeps)
+          as_builder env PKGEXT=.pkg.tar yay -Bi --noconfirm .
+          pacman -R --noconfirm "$PKGNAME"
         shell: bash
+        working-directory: ${{ matrix.pkgname }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pkgname: ${{ fromJSON(needs.changes.outputs.packages) }}
 name: Test
 on:
   pull_request:
     paths: ['*/**', '!.github/**']
+  workflow_call:
+    outputs:
+      packages:
+        value: ${{ jobs.changes.outputs.packages }}
 permissions:
   contents: read
