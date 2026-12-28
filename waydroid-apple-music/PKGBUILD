@@ -9,6 +9,7 @@ url="https://github.com/waydroid/android_hardware_waydroid"
 license=('Apache-2.0')
 
 depends=('waydroid')
+makedepends=('android-ndk')
 
 optdepends=('pipewire-audio: sample-rate switching for bit-perfect output')
 
@@ -27,7 +28,6 @@ _core=c0500ffe2cc283d61f1e3db1b2c979bfbd9beb8c            # lineage-20.0
 _logging=373d54e772f303c441faf2e584a2edf3601b4181         # lineage-20.0
 _alsa=8a1eff33a2430b29ea2fc11f32a0a349e90c1c93            # lineage-17.1, Waydroid's alsa fork
 _halurl=https://github.com/waydroid/android_hardware_waydroid
-_ndk=r30
 _ndkapi=33                                                # Android 13
 _ndkarch=i686                                             # /vendor/lib/hw is 32-bit
 _module=audio.primary.waydroid
@@ -38,16 +38,14 @@ source=('99-waydroid-hires.conf'
         "media-${_media}.tar.gz::https://github.com/LineageOS/android_system_media/archive/${_media}.tar.gz"
         "core-${_core}.tar.gz::https://github.com/LineageOS/android_system_core/archive/${_core}.tar.gz"
         "logging-${_logging}.tar.gz::https://github.com/LineageOS/android_system_logging/archive/${_logging}.tar.gz"
-        "alsa-${_alsa}.tar.gz::https://github.com/WayDroid/android_external_alsa-lib/archive/${_alsa}.tar.gz"
-        "https://dl.google.com/android/repository/android-ndk-${_ndk}-linux.zip")
+        "alsa-${_alsa}.tar.gz::https://github.com/WayDroid/android_external_alsa-lib/archive/${_alsa}.tar.gz")
 sha256sums=('e6b328ed8ccc92fbfdea7e1121fb72748c985facc121c776ef90ab858cf1b20c'
             '6d12880211002a2346ca4f2481900f673a9ab6e7983f86c4057d0ce11ac559fc'
             '4b2b04cd024f830e3dc319babb046d579e7bb86869dd47bda522513bb4ec41e2'
             '4b4e7db22251b57c0504eb06810ea130d56c349aeaed868d6cfd8ec51c69fa99'
             '0dd1102e904e3400dff7ebd972ff891871b19f5536cc97cfb63a05a001cd108b'
             'bc4076e414632c9e9d9372df9bd82e6ce4fb125836cd52759f53f6285e8810ae'
-            '8735e86a9b168ffac97c674f0e7cb4944085f4aa86efbcba6f2069d3f1c1642b'
-            '753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2')
+            '8735e86a9b168ffac97c674f0e7cb4944085f4aa86efbcba6f2069d3f1c1642b')
 
 prepare() {
     # alsa-lib generates asoundlib.h and version.h during its own build - the
@@ -81,8 +79,8 @@ prepare() {
 
 build() {
     local cc
-    cc="$(find "${srcdir}/android-ndk-${_ndk}/toolchains"/llvm/prebuilt -maxdepth 1 -mindepth 1 -type d | head -1)/bin/clang"
-    [ -x "$cc" ] || { error "no clang in the NDK"; return 1; }
+    cc="$(find /opt/android-ndk/toolchains/llvm/prebuilt -maxdepth 1 -mindepth 1 -type d | head -1)/bin/clang"
+    [ -x "$cc" ] || { error "no NDK clang under /opt/android-ndk"; return 1; }
 
     local inc=(
         -I"${srcdir}/android_hardware_libhardware-${_libhardware}/include"

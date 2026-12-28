@@ -1,46 +1,24 @@
 jobs:
-  changes:
-    outputs:
-      packages: ${{ steps.changes.outputs.packages }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - env:
-          BEFORE: ${{ github.event.before }}
-        id: changes
-        run: |
-          if [ "$BEFORE" ]; then git diff --name-only "$BEFORE" HEAD; else git ls-files; fi > /tmp/files
-          packages=$(cut -d/ -f1 /tmp/files | sort -u | while read -r dir; do
-            if [ -f "$dir/PKGBUILD" ]; then echo "$dir"; fi
-          done | jq -Rnc '[inputs]')
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
   publish:
     concurrency: aur-${{ matrix.pkgname }}
-    if: needs.changes.outputs.packages != '[]'
-    needs: changes
+    if: needs.test.outputs.packages != '[]'
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
-        env:
-          BUILDDIR: /tmp
-          PKGDEST: /tmp
-          SRCDEST: /tmp
         with:
           asset_dir: ${{ matrix.pkgname }}
           commit_email: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
           commit_username: ${{ github.repository_owner }}
           pkgname: ${{ matrix.pkgname }}
-          post_process: diff -I 'pkgver = ' -I 'pkgrel = ' "$asset_dir/.SRCINFO" .SRCINFO
           ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
-          test: true
-          test_flags: --clean --cleanbuild --install --noconfirm --syncdeps
     strategy:
       fail-fast: false
       matrix:
-        pkgname: ${{ fromJSON(needs.changes.outputs.packages) }}
+        pkgname: ${{ fromJSON(needs.test.outputs.packages) }}
+  test:
+    uses: ./.github/workflows/test.yml
 name: Publish to AUR
 on:
   push:
