@@ -18,7 +18,7 @@ jobs:
             [ -f "$pkg/PKGBUILD" ] || continue
             cd "$pkg"
             runuser -u builder -- env HOME=/home/builder makepkg --printsrcinfo | diff .SRCINFO -
-            runuser -u builder -- env HOME=/home/builder makepkg --noconfirm --syncdeps
+            runuser -u builder -- env HOME=/home/builder makepkg --install --noconfirm --syncdeps
             cd ..
           done
         shell: bash

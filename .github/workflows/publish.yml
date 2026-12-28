@@ -17,7 +17,7 @@ jobs:
           post_process: diff "$asset_dir/.SRCINFO" .SRCINFO
           ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
           test: true
-          test_flags: --clean --cleanbuild --noconfirm --syncdeps
+          test_flags: --clean --cleanbuild --install --noconfirm --syncdeps
     strategy:
       fail-fast: false
       matrix:
