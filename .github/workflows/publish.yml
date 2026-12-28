@@ -1,0 +1,19 @@
+concurrency: aur
+jobs:
+  publish:
+    container: archlinux:base-devel
+    runs-on: ubuntu-latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed git openssh
+      - uses: actions/checkout@v5
+      - env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: .github/publish.sh
+name: Publish to AUR
+on:
+  push:
+    branches: [main]
+    paths: ['*/**', '!.github/**']
+  workflow_dispatch:
+permissions:
+  contents: read
