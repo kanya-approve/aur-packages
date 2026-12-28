@@ -1,6 +1,8 @@
+concurrency:
+  group: aur
+  queue: max
 jobs:
   publish:
-    concurrency: aur-${{ matrix.pkgname }}
     if: needs.test.outputs.packages != '[]'
     needs: test
     runs-on: ubuntu-latest
