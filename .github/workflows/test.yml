@@ -1,0 +1,30 @@
+jobs:
+  test:
+    container: archlinux:base-devel
+    runs-on: ubuntu-latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          useradd -m builder
+          echo 'builder ALL=(root) NOPASSWD:ALL' > /etc/sudoers.d/builder
+          git config --global --add safe.directory "$PWD"
+          changed=$(git diff --name-only HEAD^1 | cut -d/ -f1 | sort -u)
+          chown -R builder .
+          for pkg in $changed; do
+            [ -f "$pkg/PKGBUILD" ] || continue
+            cd "$pkg"
+            runuser -u builder -- env HOME=/home/builder makepkg --printsrcinfo | diff .SRCINFO -
+            runuser -u builder -- env HOME=/home/builder makepkg --noconfirm --syncdeps
+            cd ..
+          done
+        shell: bash
+name: Test
+on:
+  pull_request:
+    paths: ['*/**', '!.github/**']
+permissions:
+  contents: read
