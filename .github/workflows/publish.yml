@@ -1,6 +1,25 @@
-concurrency: aur
 jobs:
+  changes:
+    outputs:
+      packages: ${{ steps.changes.outputs.packages }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - env:
+          BEFORE: ${{ github.event.before }}
+        id: changes
+        run: |
+          if [ "$BEFORE" ]; then git diff --name-only "$BEFORE" HEAD; else git ls-files; fi > /tmp/files
+          packages=$(cut -d/ -f1 /tmp/files | sort -u | while read -r dir; do
+            if [ -f "$dir/PKGBUILD" ]; then echo "$dir"; fi
+          done | jq -Rnc '[inputs]')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
   publish:
+    concurrency: aur-${{ matrix.pkgname }}
+    if: needs.changes.outputs.packages != '[]'
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -14,15 +33,14 @@ jobs:
           commit_email: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
           commit_username: ${{ github.repository_owner }}
           pkgname: ${{ matrix.pkgname }}
-          post_process: diff "$asset_dir/.SRCINFO" .SRCINFO
+          post_process: diff -I 'pkgver = ' -I 'pkgrel = ' "$asset_dir/.SRCINFO" .SRCINFO
           ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
           test: true
           test_flags: --clean --cleanbuild --install --noconfirm --syncdeps
     strategy:
       fail-fast: false
       matrix:
-        pkgname:
-          - lorex-cloud-client
+        pkgname: ${{ fromJSON(needs.changes.outputs.packages) }}
 name: Publish to AUR
 on:
   push:

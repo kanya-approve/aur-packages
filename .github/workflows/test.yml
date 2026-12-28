@@ -19,6 +19,7 @@ jobs:
             cd "$pkg"
             runuser -u builder -- env HOME=/home/builder makepkg --printsrcinfo | diff .SRCINFO -
             runuser -u builder -- env HOME=/home/builder makepkg --install --noconfirm --syncdeps
+            pacman -R --noconfirm "$pkg"
             cd ..
           done
         shell: bash

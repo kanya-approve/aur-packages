@@ -4,7 +4,11 @@ Arch Linux packages I maintain on the [AUR](https://aur.archlinux.org/packages?K
 
 | Package | Description |
 |---|---|
+| [fingertip-git](fingertip-git) | Handshake resolver in the menu bar, with stateless DANE |
 | [lorex-cloud-client](lorex-cloud-client) | Lorex security camera and recorder client, run through Wine |
+| [melba-bin](melba-bin) | Melba, a native Apple Music client (prebuilt) |
+| [melba-git](melba-git) | Melba, built from the latest source |
+| [waydroid-apple-music](waydroid-apple-music) | Bit-perfect Apple Music on Waydroid |
 
 ## Install
 
@@ -20,6 +24,6 @@ makepkg -si
 2. Run `updpkgsums && makepkg --printsrcinfo > .SRCINFO`, then test with `makepkg -si`.
 3. Push to `main`. A GitHub Action publishes the changes to the AUR and overwrites anything edited there directly.
 
-To add a package, add its folder here and its name to the list in [publish.yml](.github/workflows/publish.yml).
+To add a package, add its folder here.
 
 This repo has only build files. The software itself is downloaded from its publisher and keeps its own licence.
