@@ -18,6 +18,8 @@ makepkg -si
 
 1. Edit the files in the package's folder. Raise `pkgrel` if the version is the same.
 2. Run `updpkgsums && makepkg --printsrcinfo > .SRCINFO`, then test with `makepkg -si`.
-3. Push to `main`. A GitHub Action publishes every folder that differs from the AUR, so change packages here and not on the AUR.
+3. Push to `main`. A GitHub Action publishes the changes to the AUR and overwrites anything edited there directly.
+
+To add a package, add its folder here and its name to the list in [publish.yml](.github/workflows/publish.yml).
 
 This repo has only build files. The software itself is downloaded from its publisher and keeps its own licence.

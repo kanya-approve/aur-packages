@@ -1,14 +1,23 @@
 concurrency: aur
 jobs:
   publish:
-    container: archlinux:base-devel
     runs-on: ubuntu-latest
     steps:
-      - run: pacman -Syu --noconfirm --needed git openssh
-      - uses: actions/checkout@v5
-      - env:
-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
-        run: .github/publish.sh
+      - uses: actions/checkout@v7
+      - uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
+        with:
+          asset_dir: ${{ matrix.pkgname }}
+          commit_email: 6502571+kanya-approve@users.noreply.github.com
+          commit_username: kanya-approve
+          pkgname: ${{ matrix.pkgname }}
+          # Not `test: true`: it would commit the downloaded sources to the AUR.
+          post_process: git diff --quiet HEAD || SRCDEST=/tmp makepkg --verifysource --nodeps
+          ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pkgname:
+          - lorex-cloud-client
 name: Publish to AUR
 on:
   push:
