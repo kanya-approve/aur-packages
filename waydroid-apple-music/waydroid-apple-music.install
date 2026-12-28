@@ -34,7 +34,9 @@ persist.waydroid.fake_wifi=com.apple.android.music'
     # the properties have to be in both to survive it and to apply now.
     local cfg=/var/lib/waydroid/waydroid.cfg keys
     keys=$(sed 's/=.*//;s/\./\\./g' <<< "$props" | paste -sd'|')
-    sed -i -E "/^($keys) *[=:]/d" "$prop" "$cfg"
+    sed -nE "s/^($keys) *[=:] */\1=/Ip" "$cfg" | grep -vxF "$props" \
+        | sed 's/^/:: replacing your setting in waydroid.cfg: /'
+    sed -i -E "/^($keys) *[=:]/Id" "$prop" "$cfg"
     echo "$props" >> "$prop"
     grep -q '^\[properties\]' "$cfg" || echo '[properties]' >> "$cfg"
     sed -i '/^\[properties\]/r /dev/stdin' "$cfg" <<< "$props"

@@ -12,7 +12,7 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         id: changes
         run: |
-          if [ "$BASE" ]; then git diff --name-only "$BASE" HEAD; else git ls-files; fi > /tmp/files
+          if git cat-file -e "$BASE^{commit}"; then git diff --name-only "$BASE" HEAD; else git ls-files; fi > /tmp/files
           packages=$(cut -d/ -f1 /tmp/files | sort -u | while read -r dir; do
             if [ -f "$dir/PKGBUILD" ]; then echo "$dir"; fi
           done | jq -Rnc '[inputs]')
