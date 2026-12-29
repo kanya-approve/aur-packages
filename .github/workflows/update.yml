@@ -12,28 +12,31 @@ jobs:
           packages=$({ git ls-files '*/.nvchecker.toml'; git grep -l '^pkgver()' -- '*/PKGBUILD'; } | cut -d/ -f1 | sort -u | jq -Rnc '[inputs]')
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
   update:
+    container: archlinux:base-devel
     needs: packages
     permissions:
       contents: write
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
+      - run: pacman -Syu --noconfirm --needed devtools git nvchecker pacman-contrib
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - env:
           PKGNAME: ${{ matrix.pkgname }}
+          TERM: xterm # pkgctl fails without it
         run: |
-          # pkgctl's progress spinner fails without TERM.
-          docker run --rm -e TERM=xterm -v "$PWD/$PKGNAME:/pkg" -w /pkg archlinux:base-devel bash -ec '
-            pacman -Syu --noconfirm --needed devtools git nvchecker pacman-contrib
-            useradd -mu "$(stat -c %u .)" builder
-            runuser -u builder -- bash -ec "
-              if [ -f .nvchecker.toml ]; then pkgctl version upgrade; else makepkg --nobuild --nodeps --noprepare; fi
-              makepkg --printsrcinfo > .SRCINFO
-            "
+          useradd -m builder
+          as_builder() { runuser -u builder -- env HOME=/home/builder "$@"; }
+          as_builder cp -r "$PKGNAME" /tmp/package
+          as_builder bash -ec '
+            cd /tmp/package
+            if [ -f .nvchecker.toml ]; then pkgctl version upgrade; else makepkg --nobuild --nodeps --noprepare; fi
+            makepkg --printsrcinfo > .SRCINFO
           '
-          git clean -ffdxq
+          cp /tmp/package/{PKGBUILD,.SRCINFO} "$PKGNAME"
+        shell: bash
       - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
           body: Approve the workflow run to test this update. Merging publishes it to the AUR.
