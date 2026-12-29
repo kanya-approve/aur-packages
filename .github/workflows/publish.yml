@@ -11,26 +11,13 @@ jobs:
       - env:
           PKGNAME: ${{ matrix.pkgname }}
         run: git fetch --depth=1 origin main && git diff --quiet HEAD FETCH_HEAD -- "$PKGNAME"
-      # Never runs the PKGBUILD, so package code cannot reach the key. The tests check .SRCINFO.
-      - env:
-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
-          PKGNAME: ${{ matrix.pkgname }}
-        run: |
-          git clone "https://aur.archlinux.org/$PKGNAME.git" /tmp/aur
-          git -C /tmp/aur rm -rq --ignore-unmatch .
-          git archive "HEAD:$PKGNAME" | tar -xC /tmp/aur
-          cd /tmp/aur
-          git add --all --force
-          if git diff --cached --quiet; then exit; fi
-          git config user.email "$GITHUB_REPOSITORY_OWNER_ID+$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
-          git config user.name "$GITHUB_REPOSITORY_OWNER"
-          git commit -m "Update $PKGNAME"
-
-          mkdir -p ~/.ssh
-          echo 'aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN' >> ~/.ssh/known_hosts
-          (umask 077 && echo "$AUR_SSH_KEY" > ~/.ssh/aur)
-          GIT_SSH_COMMAND='ssh -i ~/.ssh/aur' git push "ssh://aur@aur.archlinux.org/$PKGNAME.git" HEAD:master
-        shell: bash
+      - uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
+        with:
+          asset_dir: ${{ matrix.pkgname }}
+          commit_email: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+          commit_username: ${{ github.repository_owner }}
+          pkgname: ${{ matrix.pkgname }}
+          ssh_private_key: ${{ secrets.AUR_SSH_KEY }}
     strategy:
       fail-fast: false
       matrix:
