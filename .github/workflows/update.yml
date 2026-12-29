@@ -30,7 +30,7 @@ jobs:
           PKGNAME: ${{ matrix.pkgname }}
         name: Describe the changes
         run: |
-          clean() { sed -E 's/^(pkgrel|pkgver)=[[:alnum:]._+]+$/\1=/; s/[0-9a-f]{64}/checksum/g'; }
+          clean() { sed -E "s/^(pkgrel|pkgver)=[[:alnum:]._+]+\$/\1=/; s/^((sha256sums\w*=\(|\s+)')[0-9a-f]{64}('\)?)\$/\1checksum\3/"; }
           {
             if changes=$(diff <(git show "HEAD:$PKGNAME/PKGBUILD" | clean) <(clean < "$PKGNAME/PKGBUILD") | tr -d '\r'); then
               echo 'Only the version, pkgrel and checksums changed in the PKGBUILD.'
