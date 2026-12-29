@@ -1,5 +1,18 @@
 jobs:
+  packages:
+    outputs:
+      packages: ${{ steps.packages.outputs.packages }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: packages
+        run: |
+          packages=$({ git ls-files '*/.nvchecker.toml'; git grep -l '^pkgver()' -- '*/PKGBUILD'; } | cut -d/ -f1 | sort -u | jq -Rnc '[inputs]')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
   update:
+    needs: packages
     permissions:
       contents: write
       pull-requests: write
@@ -8,20 +21,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: |
-          docker run --rm -v "$PWD:/repo" -w /repo archlinux:base-devel bash -ec '
-            pacman -Syu --noconfirm --needed git pacman-contrib
+      - env:
+          PKGNAME: ${{ matrix.pkgname }}
+        run: |
+          # pkgctl's progress spinner fails without TERM.
+          docker run --rm -e TERM=xterm -v "$PWD/$PKGNAME:/pkg" -w /pkg archlinux:base-devel bash -ec '
+            pacman -Syu --noconfirm --needed devtools git nvchecker pacman-contrib
             useradd -mu "$(stat -c %u .)" builder
-            runuser -u builder ./update.sh
+            runuser -u builder -- bash -ec "
+              if [ -f .nvchecker.toml ]; then pkgctl version upgrade; else makepkg --nobuild --nodeps --noprepare; fi
+              makepkg --printsrcinfo > .SRCINFO
+            "
           '
           git clean -ffdxq
       - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
-          body: Updates from `update.sh`. Approve the workflow run to test them. Merging publishes to the AUR.
-          branch: update-packages
-          commit-message: Update packages
+          body: Approve the workflow run to test this update. Merging publishes it to the AUR.
+          branch: update/${{ matrix.pkgname }}
+          commit-message: Update ${{ matrix.pkgname }}
           delete-branch: true
-          title: Update packages
+          title: Update ${{ matrix.pkgname }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pkgname: ${{ fromJSON(needs.packages.outputs.packages) }}
 name: Update packages
 on:
   schedule:

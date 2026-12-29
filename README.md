@@ -24,7 +24,12 @@ makepkg -si
 2. Run `updpkgsums && makepkg --printsrcinfo > .SRCINFO`, then test with `makepkg -si`.
 3. Push to `main`. A GitHub Action publishes the changes to the AUR and overwrites anything edited there directly.
 
-A daily job runs [`update.sh`](update.sh) and opens a pull request when a `-bin` or `-git` package has a new version. Merging it publishes the update.
+A daily job opens a pull request for each package with a new version. Merging it publishes the update. Each folder says how to find its version:
+
+- `.nvchecker.toml`: a release source, in [nvchecker](https://nvchecker.readthedocs.io/en/latest/usage.html) format
+- `pkgver()` in the `PKGBUILD`: the latest commit, for `-git` packages
+
+Folders with neither are updated by hand.
 
 To add a package, add its folder here.
 
