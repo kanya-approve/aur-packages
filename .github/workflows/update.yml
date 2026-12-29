@@ -35,7 +35,7 @@ jobs:
             if changes=$(diff <(git show "HEAD:$PKGNAME/PKGBUILD" | clean) <(clean < "$PKGNAME/PKGBUILD") | tr -d '\r'); then
               echo 'Only the version, pkgrel and checksums changed in the PKGBUILD.'
             else
-              printf '%s\n' '> [!WARNING]' '> More than the version, pkgrel and checksums changed in the PKGBUILD. Check these lines before approving anything:' '' 'diff' "$changes" ''
+              printf '%s\n' '> [!WARNING]' '> More than the version, pkgrel and checksums changed in the PKGBUILD. Check these lines before approving anything:' '' '```diff' "$changes" '```'
             fi
             printf '\n%s\n' 'Approve the workflow run to test this update. Merging publishes it to the AUR.'
           } > "$RUNNER_TEMP/body.md"
