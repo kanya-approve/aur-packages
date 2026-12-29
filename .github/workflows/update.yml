@@ -11,7 +11,6 @@ jobs:
         run: |
           packages=$({ git ls-files '*/.nvchecker.toml'; git grep -l '^pkgver()' -- '*/PKGBUILD'; } | cut -d/ -f1 | sort -u | jq -Rnc '[inputs]')
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
-  # Has write access, so it runs on its own machine and never runs package code.
   pull-request:
     if: ${{ !cancelled() }}
     needs: [packages, update]
