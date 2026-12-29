@@ -30,5 +30,8 @@ on:
     branches: [main]
     paths: ['*/**', '!.github/**']
   workflow_dispatch:
+    inputs:
+      base:
+        description: Only packages changed since this commit (empty for all)
 permissions:
   contents: read

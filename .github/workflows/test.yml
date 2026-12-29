@@ -9,7 +9,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || github.event.inputs.base }}
         id: changes
         run: |
           if git cat-file -e "$BASE^{commit}"; then git diff --name-only "$BASE" HEAD; else git ls-files; fi > /tmp/files

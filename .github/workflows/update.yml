@@ -1,0 +1,51 @@
+concurrency: update
+jobs:
+  lorex-cloud-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Only alerts: the package patches the app, and CI cannot tell whether video still plays.
+      - run: |
+          source lorex-cloud-client/PKGBUILD
+          page=$(curl -fsSL --retry 3 "$url")
+          grep -qF "$_exe" <<< "$page" || { echo "::error::$_exe is no longer on $url"; exit 1; }
+  melba-bin:
+    permissions:
+      actions: write
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          tag=$(gh api repos/nekomario28/melba/releases/latest --jq .tag_name)
+          # The version is written into a shell script, so accept nothing but digits and dots.
+          [[ $tag =~ ^v([0-9]+(\.[0-9]+)+)$ ]] || { echo "::error::Unexpected tag: $tag"; exit 1; }
+          version=${BASH_REMATCH[1]}
+          if grep -qxF "pkgver=$version" melba-bin/PKGBUILD; then exit; fi
+
+          sed -i "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=1/" melba-bin/PKGBUILD
+          docker run --rm -v "$PWD/melba-bin:/pkg" -w /pkg archlinux:base-devel bash -ec '
+            pacman -Syu --noconfirm --needed pacman-contrib
+            useradd -mu "$(stat -c %u .)" builder
+            runuser -u builder -- bash -ec "updpkgsums; makepkg --printsrcinfo > .SRCINFO"
+          '
+
+          git -c user.name="$OWNER" -c user.email="$EMAIL" commit -am "melba-bin $version"
+          git push origin HEAD:main
+          # Pushes made with GITHUB_TOKEN do not trigger workflows, so start the publish here.
+          run=$(gh workflow run publish.yml --ref main -f base="$GITHUB_SHA")
+          gh run watch "${run##*/}" --exit-status --interval 30
+        shell: bash
+name: Update packages
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
