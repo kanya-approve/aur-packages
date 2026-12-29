@@ -29,7 +29,7 @@ A daily job opens a pull request for each package with a new version. Merging it
 - `.nvchecker.toml`: a release source, in [nvchecker](https://nvchecker.readthedocs.io/en/latest/usage.html) format
 - `pkgver()` in the `PKGBUILD`: the latest commit, for `-git` packages
 
-Folders with neither are updated by hand.
+Folders with neither are updated by hand. Try a new `lorex-cloud-client` before merging: the tests only check that it installs, not that video plays.
 
 To add a package, add its folder here.
 

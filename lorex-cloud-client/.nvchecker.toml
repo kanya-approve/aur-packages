@@ -1,0 +1,6 @@
+[lorex-cloud-client]
+source = "regex"
+url = "https://www.lorex.com/blogs/help/lorex-mobile-apps-software-downloads"
+regex = 'General_LorexCloud-Win64_International_IS_V([\w.-]+)\.exe'
+from_pattern = "-"
+to_pattern = "_"
