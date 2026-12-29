@@ -24,7 +24,7 @@ makepkg -si
 2. Run `updpkgsums && makepkg --printsrcinfo > .SRCINFO`, then test with `makepkg -si`.
 3. Push to `main`. A GitHub Action publishes the changes to the AUR and overwrites anything edited there directly.
 
-`melba-bin` does this by itself: a [daily job](.github/workflows/update.yml) picks up new releases. The same job fails when Lorex posts a new installer, since that needs testing by hand. The `-git` packages get the latest source whenever they are built.
+The `-bin` and `-git` packages update daily through [`update.sh`](update.sh), which you can also run yourself.
 
 To add a package, add its folder here.
 
