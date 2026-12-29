@@ -26,6 +26,13 @@ jobs:
         with:
           name: ${{ matrix.pkgname }}
           path: ${{ matrix.pkgname }}
+      - env:
+          PKGNAME: ${{ matrix.pkgname }}
+        name: Allow only version and checksum changes
+        run: |
+          clean() { sed -E 's/^(pkgrel|pkgver)=[[:alnum:]._+]+$/\1=/; s/[0-9a-f]{64}/checksum/g'; }
+          diff <(git show "HEAD:$PKGNAME/PKGBUILD" | clean) <(clean < "$PKGNAME/PKGBUILD")
+        shell: bash
       - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
           add-paths: |
