@@ -11,7 +11,6 @@ jobs:
       - env:
           PKGNAME: ${{ matrix.pkgname }}
         run: git fetch --depth=1 origin main && git diff --quiet HEAD FETCH_HEAD -- "$PKGNAME"
-      # Never runs the PKGBUILD, so package code cannot reach the key. The tests check .SRCINFO.
       - env:
           AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
           PKGNAME: ${{ matrix.pkgname }}
