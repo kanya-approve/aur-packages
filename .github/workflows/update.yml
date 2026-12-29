@@ -1,21 +1,27 @@
 jobs:
   update:
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Unlike the default token, pushing with a deploy key triggers the publish workflow.
-          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          persist-credentials: false
       - run: |
           docker run --rm -v "$PWD:/repo" -w /repo archlinux:base-devel bash -ec '
             pacman -Syu --noconfirm --needed git pacman-contrib
             useradd -mu "$(stat -c %u .)" builder
             runuser -u builder ./update.sh
           '
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git config user.name 'github-actions[bot]'
-          git diff --quiet || git commit -am 'Update packages'
-          git push
+          git clean -ffdxq
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        with:
+          body: Updates from `update.sh`. Approve the workflow run to test them. Merging publishes to the AUR.
+          branch: update-packages
+          commit-message: Update packages
+          delete-branch: true
+          title: Update packages
 name: Update packages
 on:
   schedule:

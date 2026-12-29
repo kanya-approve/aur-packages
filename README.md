@@ -24,7 +24,7 @@ makepkg -si
 2. Run `updpkgsums && makepkg --printsrcinfo > .SRCINFO`, then test with `makepkg -si`.
 3. Push to `main`. A GitHub Action publishes the changes to the AUR and overwrites anything edited there directly.
 
-The `-bin` and `-git` packages update daily through [`update.sh`](update.sh), which you can also run yourself.
+A daily job runs [`update.sh`](update.sh) and opens a pull request when a `-bin` or `-git` package has a new version. Merging it publishes the update.
 
 To add a package, add its folder here.
 
