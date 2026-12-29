@@ -37,7 +37,7 @@ jobs:
             else
               printf '%s\n' '> [!WARNING]' '> More than the version, pkgrel and checksums changed in the PKGBUILD. Check these lines before approving anything:' '' '```diff' "$changes" '```'
             fi
-            printf '\n%s\n' 'Approve the workflow run to test this update. Merging publishes it to the AUR.'
+            cat .github/update-checklist.md
           } > "$RUNNER_TEMP/body.md"
         shell: bash
       - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
