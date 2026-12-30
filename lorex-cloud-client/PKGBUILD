@@ -1,9 +1,8 @@
 # Maintainer: kanya-approve
 
 pkgname=lorex-cloud-client
-pkgver=1.0.0.R.230608
+pkgver=1.0.0.R.230608_2025_2_12_8.15.55
 pkgrel=1
-_build=2025-2-12-8.15.55
 pkgdesc="Lorex security camera and recorder client (uses Wine)"
 arch=('x86_64')
 url="https://www.lorex.com/blogs/help/lorex-mobile-apps-software-downloads"
@@ -11,7 +10,7 @@ license=('LicenseRef-Lorex')
 depends=('hicolor-icon-theme' 'wine')
 makedepends=('7zip' 'clang' 'imagemagick' 'lld')
 options=('!strip')
-_exe="General_LorexCloud-Win64_International_IS_V$pkgver-$_build.exe"
+_exe="General_LorexCloud-Win64_International_IS_V${pkgver//_/-}.exe"
 source=("https://cdn.lorex.com/downloads/apps_updates/Lorex-Cloud-Client/$_exe"
         "$pkgname.desktop"
         "$pkgname.sh"

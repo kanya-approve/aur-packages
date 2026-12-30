@@ -1,0 +1,5 @@
+[melba-bin]
+source = "github"
+github = "nekomario28/melba"
+prefix = "v"
+use_latest_release = true
